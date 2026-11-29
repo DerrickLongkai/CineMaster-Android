@@ -1,18 +1,10 @@
 package com.longkai.cinemaster
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.longkai.cinemaster.ui.theme.CineMasterTheme
+import android.content.Context
 import androidx.compose.runtime.mutableStateListOf
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import java.io.File
 import java.util.UUID
 import java.util.concurrent.locks.ReentrantLock
 
@@ -29,15 +21,66 @@ data class BookingTicket(
 )
 
 // seat booking manager
-//manage thread safe seat status and ticket purchase data
+// manage thread safe seat status and ticket purchase data
 object SeatBookingManager {
 
-    // 1. Define explicit ReentrantLock and sold seats map
-    private val lock = ReentrantLock()
+    private val lock = ReentrantLock()// create ReentrantLock
+
     private val soldSeatsMap = mutableMapOf<String, MutableSet<String>>()
 
     // store booked tickets
     val tickets = mutableStateListOf<BookingTicket>()
+
+    private const val FILE_NAME = "booked_tickets.json"
+    private val gson = Gson()
+    private var isInitialized = false
+
+    // when App is opening, load the booked orders
+    fun init(context: Context) {
+        lock.lock()
+        try {
+            if (isInitialized) return
+            val file = File(context.filesDir, FILE_NAME)
+            if (file.exists()) {
+                try {
+                    val jsonString = file.readText()
+                    val type = object : TypeToken<List<BookingTicket>>() {}.type
+                    val savedTickets: List<BookingTicket>? = gson.fromJson(jsonString, type)
+
+                    if (!savedTickets.isNullOrEmpty()) {
+                        tickets.clear()
+                        tickets.addAll(savedTickets)
+
+                        //Restore the occupied seat status in historical orders.
+                        // by default, the sold seats will be synchronized to the corresponding sessions
+                        savedTickets.forEach { ticket ->
+                            val showtimeKey = "${ticket.movieTitle}_${ticket.showDate}_${ticket.showTime}"
+                            val soldSet = soldSeatsMap.getOrPut(showtimeKey) {
+                                defaultSoldSeats.toMutableSet()
+                            }
+
+                        }
+                    }
+                } catch (e: Exception) {
+                    e.printStackTrace()
+                }
+            }
+            isInitialized = true
+        } finally {
+            lock.unlock()
+        }
+    }
+
+    // add saving function: put current tickets order write into JSON File
+    private fun saveLocked(context: Context) {
+        try {
+            val file = File(context.filesDir, FILE_NAME)
+            val jsonString = gson.toJson(tickets.toList())
+            file.writeText(jsonString)
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+    }
 
     // default booked seats
     private val defaultSoldSeats = setOf(
@@ -47,18 +90,19 @@ object SeatBookingManager {
 
     // Thread-safe mechanism to read sold seats using ReentrantLock
     fun getSoldSeats(showtimeKey: String): Set<String> {
-        lock.lock()// start locking
+        lock.lock()
         try {
             return soldSeatsMap.getOrPut(showtimeKey) {
                 defaultSoldSeats.toMutableSet()
             }.toSet()
         } finally {
-            lock.unlock()//release the lock
+            lock.unlock()
         }
     }
 
     // Check and update seat status atomically under ReentrantLock
     fun bookSeats(
+        context: Context, // passing in the Context for persistent saving
         showtimeKey: String,
         movieTitle: String,
         showDate: String,
@@ -67,7 +111,6 @@ object SeatBookingManager {
         selectedSeats: List<Seat>,
         unitPrice: Double
     ): BookingTicket? {
-        //Acquire the lock
         lock.lock()
         try {
             val currentSold = soldSeatsMap.getOrPut(showtimeKey) {
@@ -75,7 +118,7 @@ object SeatBookingManager {
             }
             val seatKeys = selectedSeats.map { "${it.row}-${it.col}" }
 
-            //Check seat availability: if any seat is already sold, return null
+            // Check seat availability: if any seat is already sold, return null
             if (seatKeys.any { currentSold.contains(it) }) {
                 return null
             }
@@ -94,11 +137,13 @@ object SeatBookingManager {
             )
 
             tickets.add(0, ticket)
+
+            // everytime when an order is generated, add the order into JSON file
+            saveLocked(context)
+
             return ticket
         } finally {
-            // release the lock in finally block to prevent deadlocks
             lock.unlock()
         }
     }
 }
-

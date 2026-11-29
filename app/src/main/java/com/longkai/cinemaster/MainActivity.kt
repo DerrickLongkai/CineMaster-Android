@@ -65,6 +65,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        // when App starts up, loading all the orders stored locally.
+        SeatBookingManager.init(applicationContext)
         setContent {
             CineMasterTheme {
                 // call and display the home page
@@ -112,9 +114,7 @@ fun Header(){
             // header contents
             Row {
                 Text(text = "Cine", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color(0xFF111827))
-                Text(text = "Master", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color(
-                    0xFFFFFFFF
-                )
+                Text(text = "Master", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFF0000)
                 )
             }
             Text(text = "MOVIES BRING US TOGETHER",fontSize = 15.sp, color = Color.Gray, letterSpacing = 1.sp)

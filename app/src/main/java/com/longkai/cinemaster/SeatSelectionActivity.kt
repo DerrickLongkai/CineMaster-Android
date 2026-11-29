@@ -2,6 +2,7 @@ package com.longkai.cinemaster
 
 import android.content.Intent
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -233,6 +234,7 @@ fun SeatSelectionScreen(
 
                             // calling SeatBookingManager try to book
                             val ticket = SeatBookingManager.bookSeats(
+                                context = context,
                                 showtimeKey = showtimeKey,
                                 movieTitle = movieTitle,
                                 showDate = showDate,
