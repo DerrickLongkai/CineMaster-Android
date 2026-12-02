@@ -186,7 +186,7 @@ fun MovieDetailsScreen(
                 shape = RoundedCornerShape(25.dp)
             ) {
                 Text(
-                    text = if (movie.isComingSoon) "Coming Soon" else "Select Showtime",
+                    text = if (movie.isComingSoon) "Coming Soon" else "Book Ticket",
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Bold,
                     color = Color.White
