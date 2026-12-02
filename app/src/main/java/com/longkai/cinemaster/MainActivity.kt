@@ -60,6 +60,9 @@ import androidx.compose.runtime.LaunchedEffect
 import com.google.android.gms.location.LocationServices
 import kotlinx.coroutines.tasks.await
 import android.Manifest
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -174,16 +177,16 @@ fun Movies(){
             horizontalArrangement = Arrangement.spacedBy(8.dp)// distance between each movie
         ){
             // Movies description
-            MovieCard(modifier = Modifier.weight(1f), title = "Interstellar", type = "Sci-Fi", rate = "4.8")
-            MovieCard(modifier = Modifier.weight(1f), title = "Dune", type = "Sci-Fi", rate = "4.5")
-            MovieCard(modifier = Modifier.weight(1f), title = "The Batman", type = "Action", rate = "4.9")
+            MovieCard(modifier = Modifier.weight(1f), title = "The Bad Guys", type = "Animation/Comedy", rate = "4.8", imageRes = R.drawable.the_bad_guys)
+            MovieCard(modifier = Modifier.weight(1f), title = "NeZha 2", type = "Animation/Fantasy", rate = "4.5", R.drawable.nezha_2)
+            MovieCard(modifier = Modifier.weight(1f), title = "Green Book", type = "Comedy/Drama", rate = "4.9", imageRes = R.drawable.green_book)
         }
     }
 }
 
 @Composable
 // movie card function to display movies in Home page
-fun MovieCard(modifier: Modifier = Modifier, title: String, type: String, rate:String){
+fun MovieCard(modifier: Modifier = Modifier, title: String, type: String, rate:String, imageRes: Int){
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = Color.White),
@@ -191,11 +194,13 @@ fun MovieCard(modifier: Modifier = Modifier, title: String, type: String, rate:S
     ) {
         Column(modifier = Modifier.padding(6.dp)) {
             // poster
-            Box(
-              modifier = Modifier
-                  .fillMaxWidth()
-                  .height(110.dp)
-                  .background(Color.LightGray)
+            Image(
+                painter = painterResource(id = imageRes),
+                contentDescription = title,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(110.dp),
+                contentScale = ContentScale.Crop // Crop the picture to fill the area and prevent distortion
             )
 
             Spacer(modifier = Modifier.height(8.dp))

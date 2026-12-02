@@ -3,6 +3,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,7 +56,7 @@ class MovieListActivity : ComponentActivity() {
 data class Movie(
     //var id: Int,
     val title: String,
-    //val posterImageResId: Int, // store poster
+    val posterImageResId: Int,
     val director: String,
     val starring: String,
     val type: String,
@@ -69,13 +72,19 @@ fun MovieList(){
 
     // now showing movie list
     var nowShowingMovies = listOf(
-        Movie("Interstellar","Christopher Nolan","Matthew McConaughey","Sci-Fi","4.8","2h 49m"),
-        Movie("Interstellar","Christopher Nolan","Matthew McConaughey","Sci-Fi","4.8","2h 49m")
-    )
+        Movie("The Bad Guys", posterImageResId = R.drawable.the_bad_guys, "Pierre Perifel","Sam Rockwell, Marc Maron, Awkwafina (voices)","Animation/Comedy","4.3","1h 40m"),
+        Movie("NeZha 2", posterImageResId = R.drawable.nezha_2, "Jiaozi (Yu Yang)","Lü Yanting, Han Mo, Chen Hao (voices)","Animation/Fantasy","4.2","2h 22m"),
+        Movie("Green Book", posterImageResId = R.drawable.green_book, "Peter Farrelly","Viggo Mortensen, Mahershala Ali, Linda Cardellini","Comedy/Drama","4.7","2h 10m"),
+        Movie("Titanic", posterImageResId = R.drawable.titanic, "James Cameron","Leonardo DiCaprio, Kate Winslet, Billy Zane","Romance/Drama","4.9","3h 15m"),
+        Movie("Forrest Gump", posterImageResId = R.drawable.forrest_gump, "Robert Zemeckis","Tom Hanks, Robin Wright, Gary Sinise","Drama/Romance","4.8","2h 22m"),
+        Movie("The Shawshank Redemption", posterImageResId = R.drawable.shawshank_redemption, "Frank Darabont","Tim Robbins, Morgan Freeman, Bob Gunton","Drama","4.6","2h 22m"),
+        Movie("Furious 7", posterImageResId = R.drawable.furious_7, "James Wan","Vin Diesel, Paul Walker, Dwayne Johnson","Action/Crime","4.5","2h 17m"),
+        Movie("Flipped", posterImageResId = R.drawable.flipped, "Rob Reiner","Madeline Carroll, Callan McAuliffe, Rebecca De Mornay","Romance/Drama","4.4","1h 30m")
+        )
     // coming soon movie list
     var comingSoonMovies = listOf(
-        Movie("Spider Man","Christopher Nolan","Matthew McConaughey","Sci-Fi","4.8","2h 49m"),
-        Movie("Spider Man","Christopher Nolan","Matthew McConaughey","Sci-Fi","4.8","2h 49m")
+        Movie("Spider-Man: Brand New Day", posterImageResId = R.drawable.spiderman_brand_new_day, "Destin Daniel Cretton","Tom Holland, Zendaya, Sadie Sink, Jacob Batalon","Action/Adventure","4.9","2h 25m"),
+        Movie("The Batman", posterImageResId = R.drawable.batman, "Matt Reeves","Robert Pattinson, Zoë Kravitz, Paul Dano","Action / Crime","4.8","2h 56m")
     )
 
     // current display condition
@@ -130,11 +139,13 @@ fun MovieListItemView(movie: Movie, isComingSoon: Boolean) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             // movie poster
-            Box(
+            Image(
+                painter = painterResource(id = movie.posterImageResId),
+                contentDescription = movie.title,
                 modifier = Modifier
-                    .width(80.dp)
-                    .height(120.dp)
-                    .background(Color.LightGray)
+                    .width(70.dp)
+                    .height(100.dp),
+                contentScale = ContentScale.Crop // Crop the picture to fill the area and prevent distortion
             )
 
             Spacer(modifier = Modifier.width(16.dp))
