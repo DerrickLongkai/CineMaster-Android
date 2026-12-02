@@ -5,4 +5,5 @@
     <string name="title_activity_seat_selection">SeatSelectionActivity</string>
     <string name="title_activity_seat_booking_manager">SeatBookingManager</string>
     <string name="title_activity_my_tickets">MyTicketsActivity</string>
+    <string name="title_activity_movie_detail">MovieDetailActivity</string>
 </resources>

@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,40 +53,15 @@ class MovieListActivity : ComponentActivity() {
     }
 }
 
-// Object-Oriented Programming structure for movies
-data class Movie(
-    //var id: Int,
-    val title: String,
-    val posterImageResId: Int,
-    val director: String,
-    val starring: String,
-    val type: String,
-    val rating: String,
-    val duration: String
-)
-
 @Composable
 fun MovieList(){
     // top buttons state: Now Showing, Coming Soon
     var selectedTabIndex by remember { mutableStateOf(0) }
     var tabs = listOf("Now Showing", "Coming Soon")
 
-    // now showing movie list
-    var nowShowingMovies = listOf(
-        Movie("The Bad Guys", posterImageResId = R.drawable.the_bad_guys, "Pierre Perifel","Sam Rockwell, Marc Maron, Awkwafina (voices)","Animation/Comedy","4.3","1h 40m"),
-        Movie("NeZha 2", posterImageResId = R.drawable.nezha_2, "Jiaozi (Yu Yang)","Lü Yanting, Han Mo, Chen Hao (voices)","Animation/Fantasy","4.2","2h 22m"),
-        Movie("Green Book", posterImageResId = R.drawable.green_book, "Peter Farrelly","Viggo Mortensen, Mahershala Ali, Linda Cardellini","Comedy/Drama","4.7","2h 10m"),
-        Movie("Titanic", posterImageResId = R.drawable.titanic, "James Cameron","Leonardo DiCaprio, Kate Winslet, Billy Zane","Romance/Drama","4.9","3h 15m"),
-        Movie("Forrest Gump", posterImageResId = R.drawable.forrest_gump, "Robert Zemeckis","Tom Hanks, Robin Wright, Gary Sinise","Drama/Romance","4.8","2h 22m"),
-        Movie("The Shawshank Redemption", posterImageResId = R.drawable.shawshank_redemption, "Frank Darabont","Tim Robbins, Morgan Freeman, Bob Gunton","Drama","4.6","2h 22m"),
-        Movie("Furious 7", posterImageResId = R.drawable.furious_7, "James Wan","Vin Diesel, Paul Walker, Dwayne Johnson","Action/Crime","4.5","2h 17m"),
-        Movie("Flipped", posterImageResId = R.drawable.flipped, "Rob Reiner","Madeline Carroll, Callan McAuliffe, Rebecca De Mornay","Romance/Drama","4.4","1h 30m")
-        )
-    // coming soon movie list
-    var comingSoonMovies = listOf(
-        Movie("Spider-Man: Brand New Day", posterImageResId = R.drawable.spiderman_brand_new_day, "Destin Daniel Cretton","Tom Holland, Zendaya, Sadie Sink, Jacob Batalon","Action/Adventure","4.9","2h 25m"),
-        Movie("The Batman", posterImageResId = R.drawable.batman, "Matt Reeves","Robert Pattinson, Zoë Kravitz, Paul Dano","Action / Crime","4.8","2h 56m")
-    )
+    // now showing movie list and coming soon movie list
+    val nowShowingMovies = MovieRepository.movies.filter { !it.isComingSoon }
+    val comingSoonMovies = MovieRepository.movies.filter { it.isComingSoon }
 
     // current display condition
     val currentDisplayMovies = if (selectedTabIndex == 0) nowShowingMovies else comingSoonMovies
@@ -144,8 +120,14 @@ fun MovieListItemView(movie: Movie, isComingSoon: Boolean) {
                 contentDescription = movie.title,
                 modifier = Modifier
                     .width(70.dp)
-                    .height(100.dp),
-                contentScale = ContentScale.Crop // Crop the picture to fill the area and prevent distortion
+                    .height(100.dp)
+                    .clickable {
+                        val intent = Intent(context, MovieDetailActivity::class.java).apply {
+                            putExtra("MOVIE_ID", movie.id)
+                        }
+                        context.startActivity(intent)
+                    },
+                contentScale = ContentScale.Crop
             )
 
             Spacer(modifier = Modifier.width(16.dp))
@@ -182,7 +164,12 @@ fun MovieListItemView(movie: Movie, isComingSoon: Boolean) {
 
                 // display the coming soon movies, with a detail button
                 Button(
-                    onClick = {  },
+                    onClick = {
+                        val intent = Intent(context, MovieDetailActivity::class.java).apply {
+                            putExtra("MOVIE_ID", movie.id)
+                        }
+                        context.startActivity(intent)
+                    },
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE91E63)),
                     shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
