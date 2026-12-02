@@ -46,6 +46,8 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
+//showtime Activity:
+// Responsible for displaying the various screening sessions of the selected film on different dates
 class ShowTimeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -60,7 +62,7 @@ class ShowTimeActivity : ComponentActivity() {
     }
 }
 
-// object-oriented structure for showtime
+//Screening data model: Object-oriented structure, used to describe the various scheduling attributes of a single film
 data class Showtime(
     val time: String,
     val endTime: String,
@@ -69,11 +71,42 @@ data class Showtime(
     val price: String
 )
 
+// Verification function:
+// Check whether the current session has expired or is less than one hour away from the start time
+fun isShowtimeClosed(selectedDate: String, showTimeStr: String): Boolean {
+    // Only the current day's sessions starting with "Today" are subject to restrictions. All sessions will be open for tomorrow and subsequent dates
+    if (!selectedDate.startsWith("Today")) return false
+
+    return try {
+        val parts = showTimeStr.split(":")
+        if (parts.size != 2) return false
+
+        val showHour = parts[0].toInt()
+        val showMinute = parts[1].toInt()
+
+        val now = Calendar.getInstance()
+        val showCalendar = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, showHour)
+            set(Calendar.MINUTE, showMinute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+
+        // Ticket sales will stop one hour (60 * 60 * 1000 milliseconds) before the show starts
+        val cutoffTime = showCalendar.timeInMillis - (60 * 60 * 1000L)
+        now.timeInMillis >= cutoffTime
+    } catch (e: Exception) {
+        e.printStackTrace()
+        false
+    }
+}
+
 // show time screen
 @Composable
 fun ShowtimeScreen(movieTitle: String) {
     // put the date list and the currently selected item here for easy passing to ShowtimeList
     var selectedDateIndex by remember { mutableStateOf(0) }
+    //generate next 5 days date
     val dates = remember {
         val calendar = Calendar.getInstance()
         val formatter = SimpleDateFormat("MMM d", Locale.ENGLISH)
@@ -93,6 +126,7 @@ fun ShowtimeScreen(movieTitle: String) {
             .fillMaxSize()
             .background(Color.White)
     ) {
+        // top title component
         TopBar(movieTitle)
         DateTabs(
             dates = dates,
@@ -117,6 +151,7 @@ fun TopBar(movieTitle: String) {
             .padding(16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // return arrow: close current activity
         Icon(
             imageVector = Icons.Filled.ArrowBack,
             contentDescription = "Back",
@@ -167,7 +202,8 @@ fun DateTabs(
 // ShowtimeList
 @Composable
 fun ShowtimeList(movieTitle: String, selectedDate: String) {
-    val showtime = listOf(
+    //The data source of the simulated session list
+    val showtimeList = listOf(
         Showtime("10:00", "Ends 12:49", "English 2D", "Hall 1", "€15.00"),
         Showtime("13:30", "Ends 16:19", "English IMAX", "IMAX Hall", "€22.00"),
         Showtime("17:00", "Ends 19:49", "English 2D", "VIP Hall 3", "€18.00"),
@@ -176,9 +212,9 @@ fun ShowtimeList(movieTitle: String, selectedDate: String) {
     )
 
     LazyColumn(modifier = Modifier.fillMaxSize()) {
-        items(showtime) { showtime ->
+        items(showtimeList) { item ->
             ShowtimeItem(
-                showtime = showtime,
+                showtime = item,
                 movieTitle = movieTitle,
                 selectedDate = selectedDate
             )
@@ -194,6 +230,8 @@ fun ShowtimeItem(
     selectedDate: String
 ) {
     val context = LocalContext.current
+    //Determine whether the ticket sales for this session were closed just before the start
+    val isClosed = isShowtimeClosed(selectedDate, showtime.time)
 
     Column {
         Row(
@@ -204,13 +242,22 @@ fun ShowtimeItem(
         ) {
             // row1 start time and end time information
             Column(modifier = Modifier.width(80.dp)) {
-                Text(text = showtime.time, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text(
+                    text = showtime.time,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 20.sp,
+                    color = if (isClosed) Color.Gray else Color.Black
+                )
                 Text(text = showtime.endTime, color = Color.Gray, fontSize = 12.sp)
             }
 
             // row2 format and hall
             Column(modifier = Modifier.weight(1f)) {
-                Text(text = showtime.format, fontSize = 14.sp, color = Color.DarkGray)
+                Text(
+                    text = showtime.format,
+                    fontSize = 14.sp,
+                    color = if (isClosed) Color.Gray else Color.DarkGray
+                )
                 Text(text = showtime.hall, color = Color.Gray, fontSize = 12.sp)
             }
 
@@ -218,7 +265,7 @@ fun ShowtimeItem(
             Column(horizontalAlignment = Alignment.End) {
                 Text(
                     text = showtime.price,
-                    color = Color(0xFFE91E63),
+                    color = if (isClosed) Color.Gray else Color(0xFFE91E63),
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 )
@@ -240,15 +287,22 @@ fun ShowtimeItem(
                         }
                         context.startActivity(intent)
                     },
+                    enabled = !isClosed,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFFCE4EC),
-                        contentColor = Color(0xFFE91E63)
+                        contentColor = Color(0xFFE91E63),
+                        disabledContainerColor = Color(0xFFF3F4F6),
+                        disabledContentColor = Color.Gray
                     ),
                     shape = RoundedCornerShape(16.dp),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
                     modifier = Modifier.height(32.dp)
                 ) {
-                    Text(text = "Select Seat", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(
+                        text = if (isClosed) "Closed" else "Select Seat",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
             }
         }

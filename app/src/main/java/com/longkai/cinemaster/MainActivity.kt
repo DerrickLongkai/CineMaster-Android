@@ -1,4 +1,5 @@
 package com.longkai.cinemaster
+
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -53,85 +54,110 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.longkai.cinemaster.ui.theme.CineMasterTheme
-import kotlin.jvm.java
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.LaunchedEffect
 import com.google.android.gms.location.LocationServices
-import kotlinx.coroutines.tasks.await
 import android.Manifest
 import androidx.compose.foundation.Image
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 
+//Main Activity: Serves as the application entry point and the main container
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // when App starts up, loading all the orders stored locally.
+        // When the application starts: Initialize the local cache seat and order manager
         SeatBookingManager.init(applicationContext)
         setContent {
             CineMasterTheme {
-                // call and display the home page
-                Home()
+                MainScreen()
             }
         }
     }
 }
 
-// Home page implementation and combination
+//The main page container:
+//responsible for organizing the content of the home page and the floating navigation bar at the bottom
 @Composable
-fun Home(){
-    // Using Scaffold structure to organize the home page
-    Scaffold(bottomBar = {Bottom()}) {// fix the bottom buttons at the end.
-        paddingValues ->
-        Column(// column to stack the components
+fun MainScreen() {
+    val context = LocalContext.current
+    // Status Management: Record the currently selected Tab at the bottom (default selection is "Home")
+    var selectedTab by remember { mutableStateOf("Home") }
+
+    Scaffold(
+        bottomBar = {
+            // bottonm navigation component
+            BottomNavBar(
+                selectedTab = selectedTab,
+                onTabSelected = { tab ->
+                    if (tab == "My Tickets") {
+                        // When click on MyTickets, will be directed to MyTicketsActivity page
+                        val intent = Intent(context, MyTicketsActivity::class.java)
+                        context.startActivity(intent)
+                    } else {
+                        selectedTab = tab
+                    }
+                }
+            )
+        }
+    ) { paddingValues ->
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(15.dp)// change the space between two components
         ) {
-            // Break down each component in home screen for easier maintain
-            Spacer(modifier = Modifier.height(5.dp))
-            Header()
-            Welcome()
-            Movies()
-            Location()
-            Spacer(modifier = Modifier.height(5.dp))
+            // Fixed content display the home page (supporting vertical scrolling)
+            HomeScreenContent()
         }
     }
 }
 
-// Home page - Header function
+// Home page content combination: It includes the header, welcome bar, movie list and cinema location bar
+@Composable
+fun HomeScreenContent(){
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(15.dp)
+    ) {
+        Spacer(modifier = Modifier.height(5.dp))
+        Header()
+        Welcome()
+        Movies()
+        Location()
+        Spacer(modifier = Modifier.height(5.dp))
+    }
+}
+
+//Header component: Displays the brand name and slogan
 @Composable
 fun Header(){
     Row(
-        // modifier to set the padding to the content
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 5.dp),
         horizontalArrangement = Arrangement.Start
     ) {
         Column(horizontalAlignment = Alignment.Start) {
-            // header contents
             Row {
                 Text(text = "Cine", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color(0xFF111827))
-                Text(text = "Master", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFF0000)
-                )
+                Text(text = "Master", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color(0xFFFF0000))
             }
-            Text(text = "MOVIES BRING US TOGETHER",fontSize = 15.sp, color = Color.Gray, letterSpacing = 1.sp)
+            Text(text = "MOVIES BRING US TOGETHER", fontSize = 15.sp, color = Color.Gray, letterSpacing = 1.sp)
         }
     }
 }
-// Home page - Welcome function
+
+// Welcome component
 @Composable
 fun Welcome(){
-    Surface(// surface to add background color to the content
+    Surface(
         color = Color(0xFFFFF0F3),
-        modifier = Modifier.fillMaxWidth()// modifier to set the padding to the content
+        modifier = Modifier.fillMaxWidth()
     ) {
-            //  Welcome contents
         Column(modifier = Modifier.padding(horizontal = 15.dp, vertical = 15.dp)) {
             Text(text = "Welcome to", fontSize = 30.sp, color = Color(0xFF4B5563))
             Text(text = "CineMaster", fontSize = 40.sp, fontWeight = FontWeight.Bold, color = Color(0xFF111827))
@@ -141,14 +167,12 @@ fun Welcome(){
     }
 }
 
-// Home page - Movies function
+// Movies "Now Showing" component: Showcases selected movie cards
 @Composable
 fun Movies(){
-    // get current page context
     val context = LocalContext.current
 
     Column(modifier = Modifier.padding(5.dp)) {
-        // title
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -156,9 +180,8 @@ fun Movies(){
         ){
             Text(text = "Now Showing", fontSize = 20.sp, fontWeight = FontWeight.Bold)
 
-            // "See all"  button
+            //"See All" button: Clicking it will direct to the movie list activity
             Button(
-                // will move to Movie list activity
                 onClick = {
                     val intent = Intent(context, MovieListActivity::class.java)
                     context.startActivity(intent)
@@ -171,12 +194,11 @@ fun Movies(){
         }
         Spacer(modifier = Modifier.height(16.dp))
 
-        //Movie List
+        //Three main movie cards
         Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)// distance between each movie
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
         ){
-            // Movies description
             MovieCard(modifier = Modifier.weight(1f), title = "The Bad Guys", type = "Animation/Comedy", rate = "4.8", imageRes = R.drawable.the_bad_guys)
             MovieCard(modifier = Modifier.weight(1f), title = "NeZha 2", type = "Animation/Fantasy", rate = "4.5", R.drawable.nezha_2)
             MovieCard(modifier = Modifier.weight(1f), title = "Green Book", type = "Comedy/Drama", rate = "4.9", imageRes = R.drawable.green_book)
@@ -184,34 +206,33 @@ fun Movies(){
     }
 }
 
+// movie card component: Supports poster cropping, rating display and detail jump
 @Composable
-// movie card function to display movies in Home page
-fun MovieCard(modifier: Modifier = Modifier, title: String, type: String, rate:String, imageRes: Int){
+fun MovieCard(modifier: Modifier = Modifier, title: String, type: String, rate: String, imageRes: Int){
+    val context = LocalContext.current
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(modifier = Modifier.padding(6.dp)) {
-            // poster
+
+            // movie poster
             Image(
                 painter = painterResource(id = imageRes),
                 contentDescription = title,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(110.dp),
-                contentScale = ContentScale.Crop // Crop the picture to fill the area and prevent distortion
+                contentScale = ContentScale.Crop// Crop the picture to fill the area and prevent distortion
             )
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Movie name, if the length is longer than one row, then using ellipsis.
+            // movie name and type
             Text(text = title, fontWeight = FontWeight.Bold, fontSize = 12.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-
-            // type
             Text(text = type, color = Color.Gray, fontSize = 10.sp, maxLines = 1)
 
-            // rate
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(vertical = 4.dp)){
                 Icon(
                     imageVector = Icons.Filled.Star,
@@ -223,10 +244,21 @@ fun MovieCard(modifier: Modifier = Modifier, title: String, type: String, rate:S
                 Text(text = rate, fontSize = 10.sp)
             }
 
-            // Detail Button
+            //Details Button: Match the corresponding ID based on the movie title and jump to MovieDetailActivity
             Button(
-                onClick = {},
-                modifier  = Modifier
+                onClick = {
+                    val movieId = when (title) {
+                        "The Bad Guys" -> "the_bad_guys"
+                        "NeZha 2" -> "nezha_2"
+                        "Green Book" -> "green_book"
+                        else -> "the_bad_guys"
+                    }
+                    val intent = Intent(context, MovieDetailActivity::class.java).apply {
+                        putExtra("MOVIE_ID", movieId)
+                    }
+                    context.startActivity(intent)
+                },
+                modifier = Modifier
                     .fillMaxWidth()
                     .height(32.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Red),
@@ -234,25 +266,23 @@ fun MovieCard(modifier: Modifier = Modifier, title: String, type: String, rate:S
             ) {
                 Text(text = "Details", fontSize = 10.sp)
             }
-
         }
     }
 }
-// Home page - Location function
+
+//Cinema location and navigation component: GPS
 @Composable
 fun Location(){
-    // using Card() to organise  the location components
     Card(
-        modifier = Modifier
-            .fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = Color.White)// background color: white
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
     ) {
         Column(modifier = Modifier.padding(15.dp)) {
-            // components 1 location icon and content. Row()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()
             ){
+                //The outer frame of the positioning icon on the left
                 Box(
                     modifier = Modifier
                         .size(40.dp)
@@ -269,20 +299,17 @@ fun Location(){
 
                 Spacer(modifier = Modifier.width(12.dp))
 
-                // text content
+                //The name, address and real-time calculated distance information of the cinema
                 Column(modifier = Modifier.weight(1f)) {
-                    // display the cinema name
                     Text(text = "CineMaster Cork", fontWeight = FontWeight.Bold, fontSize = 16.sp)
-                    // display cinema's address
                     Text(text = "Midleton, Cork", color = Color.Gray, fontSize = 12.sp)
-                    // call the distance between users location and cinema's location
                     val distance = distanceReturn()
                     Text(text = distance, color = Color.Gray, fontSize = 12.sp)
                 }
 
                 Spacer(modifier = Modifier.width(8.dp))
 
-                //Location icon
+                //The thumbnail decorative box of the micro-map on the right side
                 Box(
                     modifier = Modifier
                         .size(60.dp, 40.dp)
@@ -296,33 +323,24 @@ fun Location(){
                         tint = Color.Red,
                         modifier = Modifier.size(16.dp)
                     )
-
                 }
             }
             Spacer(modifier = Modifier.height(16.dp))
 
+            //"Get Direction" button: Invoke an implicit Intent to activate Google Maps for route planning
             val context = LocalContext.current
-            // get direction button
             Button(
                 onClick = {
-                    // get direction: to open google map
-                    // cinema location by passing latitude and longitude
-                    val location = "51.9143,-8.1701"
+                    val location = "51.9143,-8.1701" // Latitude and longitude of the cinema
                     val uri = Uri.parse("google.navigation:q=$location")
-
-                    // create implicit intent
-                    val mapIntent = Intent(Intent.ACTION_VIEW,uri)
+                    val mapIntent = Intent(Intent.ACTION_VIEW, uri)
                     mapIntent.setPackage("com.google.android.apps.maps")
 
-                    // execute and handle the phone without Google map
                     try{
                         context.startActivity(mapIntent)
                     }catch (e: ActivityNotFoundException){
-                        // if there is no Google map on this phone
-                        Toast.makeText(context,"Sorry, Google Map was not found", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, "Sorry, Google Map was not found", Toast.LENGTH_SHORT).show()
                     }
-
-
                 },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Red)
@@ -338,91 +356,88 @@ fun Location(){
         }
     }
 }
-// Home page - Bottom buttons function
-@Composable
-fun Bottom(){
-    val context = LocalContext.current
-    Surface(
-        // add a background color to the bottom buttons
-        color = Color.LightGray,
-        modifier = Modifier.fillMaxWidth()
-    ){
-        // variable to remember the current selected button
-        var selectedTab by remember { mutableStateOf("Home") }
 
-        Row(// add padding to the buttons
+// bottom navigation component
+@Composable
+fun BottomNavBar(selectedTab: String, onTabSelected: (String) -> Unit) {
+    Surface(
+        color = Color.White,
+        modifier = Modifier.fillMaxWidth(),
+        shadowElevation = 8.dp
+    ) {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(15.dp),
-            horizontalArrangement = Arrangement.SpaceEvenly
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceAround,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            // Home button
+            //Home Tag button
             Button(
-                onClick = { selectedTab = "Home" },
+                onClick = { onTabSelected("Home") },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,// background color white
-                    contentColor = Color.Black// text color black
-                )) {
-                // content to display Home
-                Text(text = if (selectedTab == "Home") "Home   " else "Home")
+                    containerColor = if (selectedTab == "Home") Color(0xFFE91E63) else Color(0xFFF3F4F6),
+                    contentColor = if (selectedTab == "Home") Color.White else Color.DarkGray
+                ),
+                shape = RoundedCornerShape(20.dp),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = "Home",
+                    fontWeight = if (selectedTab == "Home") FontWeight.Bold else FontWeight.Normal,
+                    fontSize = 14.sp
+                )
             }
-            // My Ticket button
+
+            //My Tickets tag button
             Button(
-                onClick = {
-                    selectedTab = "My Tickets"
-                    val intent = Intent(context, MyTicketsActivity::class.java)
-                    context.startActivity(intent) },
+                onClick = { onTabSelected("My Tickets") },
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color.White,// background color white
-                    contentColor = Color.Black// text color black
-                )) {
-                // content to display My Ticket
-                Text(text = if (selectedTab == "My Tickets") "My Tickets" else "My Tickets")
+                    containerColor = if (selectedTab == "My Tickets") Color(0xFFE91E63) else Color(0xFFF3F4F6),
+                    contentColor = if (selectedTab == "My Tickets") Color.White else Color.DarkGray
+                ),
+                shape = RoundedCornerShape(20.dp),
+                contentPadding = PaddingValues(horizontal = 24.dp, vertical = 10.dp)
+            ) {
+                Text(
+                    text = "My Tickets",
+                    fontWeight = if (selectedTab == "My Tickets") FontWeight.Bold else FontWeight.Normal,
+                    fontSize = 14.sp
+                )
             }
         }
-
-
     }
 }
 
-
-// remember the distance and then return String
+// distanceReturn() function:obtaining and calculating the distance between the user and the cinema
 @Composable
 fun distanceReturn(): String {
-    // get current cotext
     val context = LocalContext.current
-    // store the distance value and show the message
     var distance by remember { mutableStateOf("Distance calculating...") }
 
-    // permission launcher for dynamic location
+    //Launcher applies for precise location and rough location permissions
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions(),
-        // callback process: waiting for permission to execute
         onResult = { permissions ->
-
-            // check if user give the permission to access GPS
             val locationGranted = permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true ||
                     permissions[Manifest.permission.ACCESS_COARSE_LOCATION] == true
 
+            //The distance is calculated after the permission is successfully obtained
             if (locationGranted) {
-                // location granted then calculating the distance
                 calculateDistance(context) { distanceInMeters ->
                     distance = if (distanceInMeters != null) {
-                        // convert to km and keep 1 decimal
-                        String.format("%.1f km away", distanceInMeters / 1000f)
+                        String.format("%.1f km away", distanceInMeters / 1000f)//  Convert to kilometers and keep one decimal place
                     } else {
-                        // distance failed to access
                         "Distance unavailable"
                     }
                 }
             } else {
-                // user refused to access GPS
                 distance = "Location permission denied"
             }
         }
     )
 
-    // first time load the page will automatically request location permit.
+    //A location permission request is automatically initiated when the page is loaded for the first time
     LaunchedEffect(Unit) {
         permissionLauncher.launch(
             arrayOf(
@@ -432,39 +447,29 @@ fun distanceReturn(): String {
         )
     }
 
-    // return result
     return distance
 }
 
-// function to calculate the distance between user and cinema by using a callback listener.
-@SuppressLint("MissingPermission")// make sure to get location permission before calling it
-fun calculateDistance(context: Context, onResult: (Float?) -> Unit){ // Unit = void
-
-    // get fusedLocationProviderClient example to access users location
+// calculateDistance() function:
+// Using FusedLocationProviderClient for current device coordinates and the method of the underlying the distance calculation and cinemas
+@SuppressLint("MissingPermission")
+fun calculateDistance(context: Context, onResult: (Float?) -> Unit){
     val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
-    // get the last time of users location then wait to reply from Google play
     fusedLocationClient.lastLocation
-        // if location obtained successfully
         .addOnSuccessListener { userLocation: Location? ->
-            // then check if its null
             if (userLocation != null){
-                // if not, create cinema's location
+                //Set the target latitude and longitude of the cinema
                 val cinemaLocation = Location("").apply {
                     latitude = 51.9143
                     longitude = -8.1701
                 }
-
-                // calculate the distance and return the number based on meters.
+                // Return the straight-line distance from the user's location to the cinema location (unit: meters)
                 onResult(userLocation.distanceTo(cinemaLocation))
-            }
-            else{
+            } else {
                 onResult(null)
             }
         }
         .addOnFailureListener {
             onResult(null)
         }
-
 }
-
-

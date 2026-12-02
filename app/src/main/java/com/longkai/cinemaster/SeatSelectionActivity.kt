@@ -28,6 +28,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.longkai.cinemaster.ui.theme.CineMasterTheme
 
+//Seat selection Activity:
+//Responsible for managing the seat layout, sales status, and seat selection and ticket purchase interaction for specific movie screenings
 class SeatSelectionActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

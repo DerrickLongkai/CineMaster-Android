@@ -25,28 +25,32 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.longkai.cinemaster.ui.theme.CineMasterTheme
 
+// Movie Details Activity:
+// Responsible for receiving the movie ID passed from the previous page and
+// rendering and displaying the complete details and operation buttons of the movie
 class MovieDetailActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // 1. 接收传过来的 movie_id
+        // 1.Receive the passed movie id string from the Intent
         val movieId = intent.getStringExtra("MOVIE_ID")
-        // 2. 根据 id 从统一数据源中查找对应电影，找不到则用默认第一部
+        // 2. Search for the corresponding movie object from the unified data source (MovieRepository) based on the id.
+        //If it cannot be found, the first movie will be displayed by default
         val movie = MovieRepository.movies.find { it.id == movieId } ?: MovieRepository.movies[0]
 
         setContent {
             CineMasterTheme {
                 MovieDetailsScreen(
                     movie = movie,
-                    onBackClick = { finish() },
+                    onBackClick = { finish() },// Close the current page when you click the back icon
                     onActionClick = {
                         if (!movie.isComingSoon) {
-                            // Now Showing: 跳转到选场次页面
+                            // Now Showing: move to show time activity
                             val intent = Intent(this, ShowTimeActivity::class.java)
                             intent.putExtra("MOVIE_TITLE", movie.title)
                             startActivity(intent)
                         } else {
-                            // Coming Soon: 暂不能订票，可做提示或无操作
+                            // Coming Soon: can not book a ticket.
                         }
                     }
                 )
@@ -55,6 +59,7 @@ class MovieDetailActivity : ComponentActivity() {
     }
 }
 
+//UI combination function of the movie details page
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MovieDetailsScreen(
@@ -63,6 +68,7 @@ fun MovieDetailsScreen(
     onActionClick: () -> Unit
 ) {
     Scaffold(
+        //Top navigation bar: Only a back button
         topBar = {
             TopAppBar(
                 title = { Text(text = "", color = Color.White) },
@@ -75,11 +81,15 @@ fun MovieDetailsScreen(
                         )
                     }
                 },
+
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
             )
         },
-        containerColor = Color.White// 配合你截图的黑色沉浸式风格
+        containerColor = Color.White//background color white
+
     ) { paddingValues ->
+        //Detailed content area
+        //Supports vertical scrolling
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -88,7 +98,7 @@ fun MovieDetailsScreen(
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp)
         ) {
-            // 海报大图（带圆角，高度适中）
+            // movie poster
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -107,7 +117,7 @@ fun MovieDetailsScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // 电影标题
+            // movie title
             Text(
                 text = movie.title,
                 fontSize = 24.sp,
@@ -117,16 +127,16 @@ fun MovieDetailsScreen(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            // 类型 · 时长
+            // type and duration
             Text(
-                text = "${movie.genre} · ${movie.duration} min",
+                text = "${movie.type} · ${movie.duration} min",
                 fontSize = 14.sp,
                 color = Color.Black
             )
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // 导演
+            // director
             Text(
                 text = "Director: ${movie.director}",
                 fontSize = 14.sp,
@@ -135,7 +145,7 @@ fun MovieDetailsScreen(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            // 主演
+            // main actors
             Text(
                 text = "Starring: ${movie.starring}",
                 fontSize = 14.sp,
@@ -144,7 +154,7 @@ fun MovieDetailsScreen(
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            // Description 标题
+            // Description title
             Text(
                 text = "Description",
                 fontSize = 18.sp,
@@ -154,7 +164,7 @@ fun MovieDetailsScreen(
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Description 约 50 词简介
+            // Description content
             Text(
                 text = movie.description,
                 fontSize = 14.sp,
@@ -164,7 +174,7 @@ fun MovieDetailsScreen(
 
             Spacer(modifier = Modifier.height(30.dp))
 
-            // 底部动态按钮（根据是否即将上映显示 "Select Showtime" 或 "Coming Soon"）
+            // bottom dynamic bottons to display different text and colors based on whether the movie isComingSoon or not
             Button(
                 onClick = onActionClick,
                 modifier = Modifier

@@ -35,6 +35,8 @@ import com.google.zxing.qrcode.QRCodeWriter
 import com.longkai.cinemaster.ui.theme.CineMasterTheme
 import java.util.EnumMap
 
+// "My Tickets" Activity:
+// Responsible for independently displaying all the movie ticket orders purchased by the user
 class MyTicketsActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -50,7 +52,7 @@ class MyTicketsActivity : ComponentActivity() {
 @Composable
 fun MyTicketsScreen() {
     val activity = LocalActivity.current
-    // obtain booked ticket
+    // obtain booked ticket from local storage manager
     val tickets = SeatBookingManager.tickets
 
     Column(
@@ -328,17 +330,20 @@ fun generateQrCodeBitmap(content: String, width: Int, height: Int): ImageBitmap 
         put(EncodeHintType.MARGIN, 1) // set margin
     }
 
+    //Generate a BitMatrix using ZXing's QRCodeWriter
     val bitMatrix = QRCodeWriter().encode(content, BarcodeFormat.QR_CODE, width, height, hints)
     val bmpWidth = bitMatrix.width
     val bmpHeight = bitMatrix.height
     val pixels = IntArray(bmpWidth * bmpHeight)
 
+    //Traverse the matrix and convert the Boolean values into a black-and-white pixel array
     for (y in 0 until bmpHeight) {
         for (x in 0 until bmpWidth) {
             pixels[y * bmpWidth + x] = if (bitMatrix[x, y]) android.graphics.Color.BLACK else android.graphics.Color.WHITE
         }
     }
 
+    //Create an Android native Bitmap and set the pixels
     val bitmap = Bitmap.createBitmap(bmpWidth, bmpHeight, Bitmap.Config.RGB_565)
     bitmap.setPixels(pixels, 0, bmpWidth, 0, 0, bmpWidth, bmpHeight)
     return bitmap.asImageBitmap()

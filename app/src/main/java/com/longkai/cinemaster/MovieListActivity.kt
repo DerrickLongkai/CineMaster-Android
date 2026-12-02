@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.longkai.cinemaster.ui.theme.CineMasterTheme
 
+//Movie List Activity:
+// Responsible for displaying the collection page of all popular and upcoming movies
 class MovieListActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -53,13 +55,14 @@ class MovieListActivity : ComponentActivity() {
     }
 }
 
+//interface function: includes the top toggle Tab and the movie list display area
 @Composable
 fun MovieList(){
-    // top buttons state: Now Showing, Coming Soon
+    // top buttons status management: 0 = Now Showing, 1 = Coming Soon
     var selectedTabIndex by remember { mutableStateOf(0) }
     var tabs = listOf("Now Showing", "Coming Soon")
 
-    // now showing movie list and coming soon movie list
+    // now showing movie list and coming soon movie list from movie data warehouse
     val nowShowingMovies = MovieRepository.movies.filter { !it.isComingSoon }
     val comingSoonMovies = MovieRepository.movies.filter { it.isComingSoon }
 
@@ -68,10 +71,10 @@ fun MovieList(){
     // check which page is selected: now showing = 0, coming soon = 1
     val isComingSoon = selectedTabIndex == 1
 
-    // content
+    // content layout
     Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
 
-        // top buttons
+        // Top TabRow: Used to switch between "Now Showing" and "Coming Soon"
         TabRow(
             selectedTabIndex = selectedTabIndex,
             containerColor = Color.White,
@@ -92,7 +95,7 @@ fun MovieList(){
             }
         }
 
-        // Movie content change, pass the selected page boolean state
+        // Movie content list: Render all movies in the current category by lazy loading the vertical list
         LazyColumn(modifier = Modifier.fillMaxSize()) {
             items(currentDisplayMovies) { movie ->
                 MovieListItemView(movie = movie, isComingSoon = isComingSoon)
@@ -101,7 +104,8 @@ fun MovieList(){
     }
 }
 
-// movie display content
+// movie display content function:
+//Display poster, movie title, director, lead actor, and operation buttons corresponding to the status
 @Composable
 fun MovieListItemView(movie: Movie, isComingSoon: Boolean) {
 

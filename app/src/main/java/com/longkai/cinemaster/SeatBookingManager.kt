@@ -8,9 +8,9 @@ import java.io.File
 import java.util.UUID
 import java.util.concurrent.locks.ReentrantLock
 
-// booking order data model
+//Ticket booking order data model: Used to describe the complete details of a single ticket purchase transaction
 data class BookingTicket(
-    // unique order number, random
+    // unique order number, random 6
     val ticketId: String = "TKT-${UUID.randomUUID().toString().take(6).uppercase()}",
     val movieTitle: String,// movie name
     val showDate: String,// date

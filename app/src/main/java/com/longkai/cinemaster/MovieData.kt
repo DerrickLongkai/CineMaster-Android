@@ -2,17 +2,19 @@ package com.longkai.cinemaster
 
 // using Object-oriented programming structure for managing the movies' information
 data class Movie(
-    val id: String,
-    val title: String,
-    val genre: String,
-    val director: String,
-    val starring: String,
-    val duration: Int,
-    val description: String,
-    val posterImageResId: Int,
-    val isComingSoon: Boolean
+    val id: String, // movie id: unique
+    val title: String,// movie name
+    val type: String,// type
+    val director: String,//director
+    val starring: String,//main actors
+    val duration: Int,//duration
+    val description: String,//description
+    val posterImageResId: Int,// local drawable images id
+    val isComingSoon: Boolean// status for now showing or coming soon
 )
 
+//Movie Data Warehouse (Singleton Object)
+//store and provide all movie data within the application, facilitating unified reading by various pages
 object MovieRepository {
     // create a movie list to easily display the movies in movie list activity
     val movies = listOf(
@@ -20,7 +22,7 @@ object MovieRepository {
         Movie(
             id = "the_bad_guys",
             title = "The Bad Guys",
-            genre = "Animation/Comedy",
+            type = "Animation/Comedy",
             director = "Pierre Perifel",
             starring = "Sam Rockwell, Marc Maron, Awkwafina (voices)",
             duration = 100,
@@ -31,7 +33,7 @@ object MovieRepository {
         Movie(
             id = "nezha_2",
             title = "NeZha 2",
-            genre = "Animation/Fantasy",
+            type = "Animation/Fantasy",
             director = "Jiaozi (Yu Yang)",
             starring = "Lü Yanting, Han Mo, Chen Hao (voices)",
             duration = 142,
@@ -42,7 +44,7 @@ object MovieRepository {
         Movie(
             id = "green_book",
             title = "Green Book",
-            genre = "Comedy/Drama",
+            type = "Comedy/Drama",
             director = "Peter Farrelly",
             starring = "Viggo Mortensen, Mahershala Ali, Linda Cardellini",
             duration = 130,
@@ -53,7 +55,7 @@ object MovieRepository {
         Movie(
             id = "titanic",
             title = "Titanic",
-            genre = "Romance/Drama",
+            type = "Romance/Drama",
             director = "James Cameron",
             starring = "Leonardo DiCaprio, Kate Winslet, Billy Zane",
             duration = 195,
@@ -64,7 +66,7 @@ object MovieRepository {
         Movie(
             id = "forrest_gump",
             title = "Forrest Gump",
-            genre = "Drama/Romance",
+            type = "Drama/Romance",
             director = "Robert Zemeckis",
             starring = "Tom Hanks, Robin Wright, Gary Sinise",
             duration = 142,
@@ -75,7 +77,7 @@ object MovieRepository {
         Movie(
             id = "shawshank_redemption",
             title = "The Shawshank Redemption",
-            genre = "Drama",
+            type = "Drama",
             director = "Frank Darabont",
             starring = "Tim Robbins, Morgan Freeman, Bob Gunton",
             duration = 142,
@@ -86,7 +88,7 @@ object MovieRepository {
         Movie(
             id = "furious_7",
             title = "Furious 7",
-            genre = "Action/Crime",
+            type = "Action/Crime",
             director = "James Wan",
             starring = "Vin Diesel, Paul Walker, Dwayne Johnson",
             duration = 137,
@@ -97,7 +99,7 @@ object MovieRepository {
         Movie(
             id = "flipped",
             title = "Flipped",
-            genre = "Romance/Drama",
+            type = "Romance/Drama",
             director = "Rob Reiner",
             starring = "Madeline Carroll, Callan McAuliffe, Rebecca De Mornay",
             duration = 90,
@@ -110,7 +112,7 @@ object MovieRepository {
         Movie(
             id = "spiderman_brand_new_day",
             title = "Spider-Man: Brand New Day",
-            genre = "Action/Adventure",
+            type = "Action/Adventure",
             director = "Destin Daniel Cretton",
             starring = "Tom Holland, Zendaya, Sadie Sink, Jacob Batalon",
             duration = 145,
@@ -121,7 +123,7 @@ object MovieRepository {
         Movie(
             id = "batman",
             title = "The Batman",
-            genre = "Action/Crime",
+            type = "Action/Crime",
             director = "Matt Reeves",
             starring = "Robert Pattinson, Zoë Kravitz, Paul Dano",
             duration = 176,
