@@ -111,7 +111,7 @@ object MovieRepository {
         // === Coming Soon (2 movies) ===
         Movie(
             id = "spiderman_brand_new_day",
-            title = "Spider-Man: Brand New Day",
+            title = "Spider-Man: Brand New Day (1.Jan)",
             type = "Action/Adventure",
             director = "Destin Daniel Cretton",
             starring = "Tom Holland, Zendaya, Sadie Sink, Jacob Batalon",
@@ -122,7 +122,7 @@ object MovieRepository {
         ),
         Movie(
             id = "batman",
-            title = "The Batman",
+            title = "The Batman (2/Jan)",
             type = "Action/Crime",
             director = "Matt Reeves",
             starring = "Robert Pattinson, Zoë Kravitz, Paul Dano",
